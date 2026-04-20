@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="/static/style.css">
+    <title>Upload Audio</title>
+</head>
+
+<body>
+<div class="container">
+
+<h1>Audio</h1>
+
+<input type="file" id="audioFile" accept="audio/*">
+<br><br>
+
+<audio id="player" controls></audio>
+<br><br>
+
+<button onclick="uploadAudio()">Upload</button>
+<br><br>
+
+<audio id="result" controls></audio>
+<br><br>
+</div>
+
+<script>
+
+let audioInput = document.getElementById("audioFile")
+let player = document.getElementById("player")
+let result = document.getElementById("result")
+
+audioInput.onchange = function(){
+    const file = audioInput.files[0]
+    if(file){
+        player.src = URL.createObjectURL(file)
+    }
+}
+
+async function uploadAudio(){
+
+    const file = audioInput.files[0]
+
+    if(!file){
+        alert("กรุณาเลือกไฟล์เสียง")
+        return
+    }
+
+    const formData = new FormData()
+    formData.append("file", file)
+
+    const res = await fetch("/predict",{
+        method:"POST",
+        body:formData
+    })
+
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+
+    result.src = url
+    result.play()
+}
+
+</script>
+
+</body>
+</html>
